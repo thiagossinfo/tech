@@ -1,0 +1,17 @@
+# Exemplo 1
+nome = input("Qual é o seu nome? ")
+print('Seu nome é ' + nome)
+
+# Exemplo 2
+nome = input("Qual é o seu nome? ")
+print(f'Seu nome é {nome}')
+
+# Exemplo 3
+nome = input("Qual é o seu nome? ")
+print("Seu nome é {}".format(nome))
+
+
+
+
+
+

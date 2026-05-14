@@ -1,0 +1,20 @@
+"""n = float(input("Digite um número: "))
+print(f'O número digitado foi {n}')
+print('O número digitado foi {}'.format(n))"""
+
+t = input("Digite um texto ou valor: ")
+print(f'O texto ou valor digitado é {t.isalpha()} para Alfabeto.')
+print(f'O texto ou valor digitado é {t.isnumeric()} para Numérico.')
+print(f'O texto ou valor digitado é {t.isdigit()} para Dígito.')
+print(f'O texto ou valor digitado é {t.isdecimal()} para Decimal.')
+print(f'O texto ou valor digitado é {t.isalnum()} para Alfanumérico.')
+print(f'O texto ou valor digitado é {t.isupper()} para Maiúsculo.')
+print(f'O texto ou valor digitado é {t.islower()} para Minúsculo.')
+print(f'O texto ou valor digitado é {t.isspace()} para Espaço.')
+print(f'O texto ou valor digitado é {t}')
+
+'''n1 = int(input("Digite um número: "))
+n2 = int(input("Digite outro número: "))
+s = n1 + n2
+print(f'A soma entre {n1} e {n2} é igual a {s}')'''
+

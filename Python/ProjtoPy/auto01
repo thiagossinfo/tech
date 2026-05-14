@@ -1,0 +1,23 @@
+# Essa automação utiliza a biblioteca pyautogui para abrir o Bloco de Notas, digitar um texto, salvar o arquivo e nomeá-lo automaticamente.
+# O código é simples e pode ser adaptado para outras aplicações que envolvam interação com a interface gráfica do usuário.
+
+import pyautogui
+import subprocess
+import time
+
+# Abre o Bloco de Notas (Windows)
+subprocess.Popen("notepad.exe")
+time.sleep(1.5)  # aguarda abrir
+
+# Digite um texto
+pyautogui.typewrite("Automação com Python!", interval=0.05)
+pyautogui.press("enter")
+pyautogui.typewrite("Linha 2 gerada automaticamente.", interval=0.05)
+
+# Salvar com Ctrl+S
+pyautogui.hotkey("ctrl", "s")
+time.sleep(1)
+
+# Digitar nome do arquivo e confirmar
+pyautogui.typewrite("meu_arquivo", interval=0.05)
+pyautogui.press("enter")

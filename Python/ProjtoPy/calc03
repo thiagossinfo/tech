@@ -1,0 +1,115 @@
+# Nesse código, a calculadora que realiza operações básicas (soma, subtração, multiplicação, divisão e potência) entre dois números fornecidos pelo usuário.
+# Após realizar os cálculos, o programa abre uma janela para o usuário escolher onde salvar os resultados em um arquivo Excel.
+# Em seguida, o arquivo é criado ou atualizado com os novos cálculos, incluindo a data e hora de cada operação.
+# A interface é construída usando a biblioteca customtkinter para uma aparência moderna e agradável.
+
+import customtkinter as ctk
+import openpyxl
+from tkinter import filedialog  # Import necessário para abrir a janela de seleção de local
+from datetime import datetime
+import os
+
+# --- CONFIGURAÇÕES DE APARÊNCIA ---
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("blue")
+
+def selecionar_e_salvar(dados):
+    """Abre uma janela para o usuário escolher onde salvar o arquivo Excel."""
+    # Abre a caixa de diálogo para salvar arquivo
+    caminho_arquivo = filedialog.asksaveasfilename(
+        defaultextension=".xlsx",
+        filetypes=[("Arquivos Excel", "*.xlsx")],
+        title="Escolha onde salvar sua planilha",
+        initialfile="meus_calculos.xlsx"
+    )
+
+    if caminho_arquivo: # Se o usuário não cancelou a janela
+        try:
+            if os.path.exists(caminho_arquivo):
+                wb = openpyxl.load_workbook(caminho_arquivo)
+                ws = wb.active
+            else:
+                wb = openpyxl.Workbook()
+                ws = wb.active
+                ws.title = "Cálculos"
+                ws.append(["Data/Hora", "N1", "N2", "Soma", "Subtração", "Multiplicação", "Divisão", "Potência"])
+
+            ws.append(dados)
+            wb.save(caminho_arquivo)
+            return True, caminho_arquivo
+        except Exception as e:
+            print(f"Erro ao salvar: {e}")
+            return False, None
+    return False, None
+
+def formatar_resultado(valor):
+    if isinstance(valor, str): return valor
+    return str(int(valor)) if valor == int(valor) else f"{valor:.2f}"
+
+def calcular(event=None):
+    """Realiza os cálculos e pergunta onde salvar."""
+    try:
+        val1 = float(entry_n1.get())
+        val2 = float(entry_n2.get())
+        
+        s = val1 + val2
+        m = val1 * val2
+        e = val1 ** val2
+        su = val1 - val2
+        d = val1 / val2 if val2 != 0 else "Erro"
+
+        # Atualiza labels
+        label_soma.configure(text=f"Soma: {formatar_resultado(s)}")
+        label_mult.configure(text=f"Multiplicação: {formatar_resultado(m)}")
+        label_div.configure(text=f"Divisão: {formatar_resultado(d)}")
+        label_pot.configure(text=f"Potência: {formatar_resultado(e)}")
+        label_sub.configure(text=f"Subtração: {formatar_resultado(su)}")
+        
+        # Prepara os dados para salvar
+        agora = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+        dados_da_linha = [agora, val1, val2, s, su, m, d, e]
+
+        # Chama a função de selecionar local e salvar
+        sucesso, caminho = selecionar_e_salvar(dados_da_linha)
+
+        if sucesso:
+            btn_calcular.configure(text="✅ ARQUIVO GERADO!", fg_color="green")
+            janela.after(3000, lambda: btn_calcular.configure(text="CALCULAR E SALVAR", fg_color=["#3B8ED0", "#1F6AA5"]))
+        
+    except ValueError:
+        label_soma.configure(text="Erro: Digite apenas números!")
+
+# --- INTERFACE ---
+janela = ctk.CTk()
+janela.title("Calculadora 03")
+janela.geometry("400x550")
+
+label_titulo = ctk.CTkLabel(janela, text="Calculadora & Excel", font=("Roboto", 24, "bold"))
+label_titulo.pack(pady=20)
+
+entry_n1 = ctk.CTkEntry(janela, placeholder_text="Digite o 1º número", width=250)
+entry_n1.pack(pady=10)
+entry_n1.bind("<Return>", lambda e: entry_n2.focus())
+
+entry_n2 = ctk.CTkEntry(janela, placeholder_text="Digite o 2º número", width=250)
+entry_n2.pack(pady=10)
+entry_n2.bind("<Return>", calcular)
+
+btn_calcular = ctk.CTkButton(janela, text="CALCULAR E SALVAR EM...", command=calcular, font=("Roboto", 14, "bold"))
+btn_calcular.pack(pady=20)
+
+frame_resultados = ctk.CTkFrame(janela)
+frame_resultados.pack(pady=10, padx=20, fill="both", expand=True)
+
+# Criação dinâmica dos labels de resultado
+labels = {}
+for operacao in ["Soma", "Multiplicação", "Divisão", "Potência", "Subtração"]:
+    lbl = ctk.CTkLabel(frame_resultados, text=f"{operacao}: -")
+    lbl.pack(pady=2)
+    labels[operacao] = lbl
+
+# Atalhos para os labels
+label_soma, label_mult, label_div, label_pot, label_sub = labels.values()
+
+entry_n1.focus()
+janela.mainloop()

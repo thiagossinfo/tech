@@ -1,0 +1,118 @@
+import customtkinter as ctk
+import openpyxl
+from tkinter import filedialog, messagebox
+from datetime import datetime
+import os
+
+class CalculadoraExcel(ctk.CTk):
+    def __init__(self):
+        super().__init__()
+
+        # --- Configurações da Janela ---
+        self.title("Calculadora 04")
+        self.geometry("400x600")
+        ctk.set_appearance_mode("dark")
+        
+        self.caminho_arquivo = None # Armazena o caminho para não perguntar toda hora
+
+        self.setup_ui()
+
+    def setup_ui(self):
+        """Configura os elementos da interface."""
+        label_titulo = ctk.CTkLabel(self, text="Calculadora & Excel", font=("Roboto", 24, "bold"))
+        label_titulo.pack(pady=20)
+
+        self.entry_n1 = ctk.CTkEntry(self, placeholder_text="Digite o 1º número", width=250)
+        self.entry_n1.pack(pady=10)
+        self.entry_n1.bind("<Return>", lambda e: self.entry_n2.focus())
+
+        self.entry_n2 = ctk.CTkEntry(self, placeholder_text="Digite o 2º número", width=250)
+        self.entry_n2.pack(pady=10)
+        self.entry_n2.bind("<Return>", self.executar_fluxo)
+
+        self.btn_calcular = ctk.CTkButton(
+            self, text="CALCULAR E SALVAR", 
+            command=self.executar_fluxo, 
+            font=("Roboto", 14, "bold")
+        )
+        self.btn_calcular.pack(pady=20)
+
+        # Frame de Resultados
+        self.frame_res = ctk.CTkFrame(self)
+        self.frame_res.pack(pady=10, padx=20, fill="both", expand=True)
+
+        self.labels_res = {}
+        operacoes = ["Soma", "Subtração", "Multiplicação", "Divisão", "Potência"]
+        for op in operacoes:
+            self.labels_res[op] = ctk.CTkLabel(self.frame_res, text=f"{op}: -", font=("Roboto", 13))
+            self.labels_res[op].pack(pady=5)
+
+        self.entry_n1.focus()
+
+    def formatar(self, valor):
+        """Formata números para 2 casas decimais ou inteiro."""
+        if isinstance(valor, str): return valor
+        return int(valor) if valor == int(valor) else round(valor, 2)
+
+    def salvar_excel(self, dados):
+        """Gerencia a persistência dos dados no Excel."""
+        # Se não temos um caminho, perguntamos uma vez
+        if not self.caminho_arquivo:
+            self.caminho_arquivo = filedialog.asksaveasfilename(
+                defaultextension=".xlsx",
+                filetypes=[("Arquivos Excel", "*.xlsx")],
+                initialfile="meus_calculos.xlsx"
+            )
+        
+        if not self.caminho_arquivo:
+            return False
+
+        try:
+            if os.path.exists(self.caminho_arquivo):
+                wb = openpyxl.load_workbook(self.caminho_arquivo)
+                ws = wb.active
+            else:
+                wb = openpyxl.Workbook()
+                ws = wb.active
+                ws.title = "Cálculos"
+                ws.append(["Data/Hora", "N1", "N2", "Soma", "Sub", "Mult", "Div", "Pot"])
+
+            ws.append(dados)
+            wb.save(self.caminho_arquivo)
+            return True
+        except Exception as e:
+            messagebox.showerror("Erro", f"Feche o arquivo Excel antes de salvar!\n{e}")
+            return False
+
+    def executar_fluxo(self, event=None):
+        """Lógica principal de cálculo e feedback."""
+        try:
+            n1 = float(self.entry_n1.get().replace(',', '.')) # Aceita vírgula
+            n2 = float(self.entry_n2.get().replace(',', '.'))
+
+            res = {
+                "Soma": n1 + n2,
+                "Subtração": n1 - n2,
+                "Multiplicação": n1 * n2,
+                "Divisão": n1 / n2 if n2 != 0 else "Erro (Div/0)",
+                "Potência": n1 ** n2 if n1 < 100 else "Muito Grande" # Evita travar com potências gigantes
+            }
+
+            # Atualiza Interface
+            for nome, valor in res.items():
+                self.labels_res[nome].configure(text=f"{nome}: {self.formatar(valor)}")
+
+            # Salva
+            agora = datetime.now().strftime("%d/%m/%Y %H:%M")
+            dados = [agora, n1, n2, res["Soma"], res["Subtração"], res["Multiplicação"], res["Divisão"], res["Potência"]]
+            
+            if self.salvar_excel(dados):
+                self.btn_calcular.configure(text="✅ SALVO COM SUCESSO", fg_color="green")
+                self.after(2000, lambda: self.btn_calcular.configure(text="CALCULAR E SALVAR", fg_color=["#3B8ED0", "#1F6AA5"]))
+
+        except ValueError:
+            messagebox.showwarning("Atenção", "Por favor, insira valores numéricos válidos.")
+
+if __name__ == "__main__":
+    app = CalculadoraExcel()
+    app.mainloop()

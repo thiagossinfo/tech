@@ -1,0 +1,99 @@
+# Nesse código, a calculadora que realiza operações básicas (soma, subtração, multiplicação, divisão e potência) entre dois números fornecidos pelo usuário.
+# A interface é construída usando a biblioteca customtkinter para uma aparência moderna e agradável.
+# O programa também lida com erros de entrada, garantindo que o usuário digite apenas números.
+
+import customtkinter as ctk  # Importa a biblioteca para a interface moderna
+
+# --- CONFIGURAÇÕES DE APARÊNCIA ---
+ctk.set_appearance_mode("dark")  # Define o tema escuro como padrão
+ctk.set_default_color_theme("blue")  # Define a cor dos botões e detalhes como azul
+
+def formatar_resultado(valor):
+    """Função para limpar o resultado (remove o .0 de inteiros ou trava em 2 casas)."""
+    if isinstance(valor, str): 
+        return valor  # Se for uma mensagem de erro, retorna o próprio texto
+    
+    # Se o número for redondo (ex: 10.0), converte para inteiro (10)
+    if valor == int(valor):
+        return str(int(valor))
+    else:
+        # Se for quebrado (ex: 3.333), formata com 2 casas decimais
+        return f"{valor:.2f}"
+
+def calcular(event=None):
+    """Função principal que realiza as operações matemáticas."""
+    try:
+        # Pega os valores das caixas de entrada (Entry) e converte para float (decimal)
+        n1 = float(entry_n1.get())
+        n2 = float(entry_n2.get())
+        
+        # Realiza os cálculos básicos
+        s = n1 + n2
+        m = n1 * n2
+        e = n1 ** n2
+        su = n1 - n2
+        
+        # Lógica para evitar erro de divisão por zero
+        d = n1 / n2 if n2 != 0 else "Erro (Div/0)"
+
+        # Atualiza o texto dos labels na tela com o resultado formatado
+        label_soma.configure(text=f"Soma: {formatar_resultado(s)}")
+        label_mult.configure(text=f"Multiplicação: {formatar_resultado(m)}")
+        label_div.configure(text=f"Divisão: {formatar_resultado(d)}")
+        label_pot.configure(text=f"Potência: {formatar_resultado(e)}")
+        label_sub.configure(text=f"Subtração: {formatar_resultado(su)}")
+        
+    except ValueError:
+        # Se o usuário digitar letras, exibe mensagem de erro no primeiro label
+        label_soma.configure(text="Erro: Digite apenas números!")
+
+def pular_para_proximo(event):
+    """Faz o cursor 'pular' da primeira caixa para a segunda."""
+    entry_n2.focus()
+
+# --- CONSTRUÇÃO DA JANELA ---
+janela = ctk.CTk()  # Cria a janela principal
+janela.title("Calculadora 01")  # Define o título da janela
+janela.geometry("400x500")  # Define o tamanho (Largura x Altura)
+
+# Título visual na parte superior
+label_titulo = ctk.CTkLabel(janela, text="Calculadora Custom", font=("Roboto", 24, "bold"))
+label_titulo.pack(pady=20)
+
+# Criando a primeira caixa de entrada
+entry_n1 = ctk.CTkEntry(janela, placeholder_text="Digite o 1º número", width=250)
+entry_n1.pack(pady=10)
+# Vincula a tecla Enter nesta caixa para chamar a função de pular
+entry_n1.bind("<Return>", pular_para_proximo)
+
+# Criando a segunda caixa de entrada
+entry_n2 = ctk.CTkEntry(janela, placeholder_text="Digite o 2º número", width=250)
+entry_n2.pack(pady=10)
+# Vincula a tecla Enter nesta caixa para chamar a função de calcular
+entry_n2.bind("<Return>", calcular)
+
+# Criando o botão de calcular (também funciona com clique do mouse)
+btn_calcular = ctk.CTkButton(janela, text="CALCULAR", command=calcular, font=("Roboto", 14, "bold"))
+btn_calcular.pack(pady=20)
+
+# Criando um quadro (Frame) para agrupar os textos de resultado
+frame_resultados = ctk.CTkFrame(janela)
+frame_resultados.pack(pady=10, padx=20, fill="both", expand=True)
+
+# Criando os rótulos (Labels) que exibirão os resultados finais
+label_soma = ctk.CTkLabel(frame_resultados, text="Soma: -")
+label_soma.pack(pady=2)
+label_mult = ctk.CTkLabel(frame_resultados, text="Multiplicação: -")
+label_mult.pack(pady=2)
+label_div = ctk.CTkLabel(frame_resultados, text="Divisão: -")
+label_div.pack(pady=2)
+label_pot = ctk.CTkLabel(frame_resultados, text="Potência: -")
+label_pot.pack(pady=2)
+label_sub = ctk.CTkLabel(frame_resultados, text="Subtração: -")
+label_sub.pack(pady=2)
+
+# Coloca o cursor automaticamente na primeira caixa ao iniciar
+entry_n1.focus()
+
+# Mantém a janela aberta e funcionando
+janela.mainloop()
